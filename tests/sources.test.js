@@ -5,7 +5,7 @@ import { parseJolpica } from '../lib/sources/jolpica.js';
 import { parseSportstimes } from '../lib/sources/sportstimes.js';
 import { parseMotoGP } from '../lib/sources/motogp.js';
 import { parseRoundPage, roundLinks } from '../lib/sources/fia-feeder.js';
-import { parseFormulaESessions, localToUtc } from '../lib/sources/formulae.js';
+import { parseCalendar, parseScheduleTables, sessionsFor, zonedToUtc, zoneFor } from '../lib/sources/formulae.js';
 import { buildOrder } from '../lib/sources/openf1.js';
 import { makeSession, titleCase } from '../lib/session.js';
 
@@ -52,22 +52,40 @@ test('F2/F3: round links and JSON-LD sessions, sprint then feature', () => {
   assert.deepEqual(parseRoundPage('<html>no data</html>', { series: 'f2' }), []);
 });
 
-test('Formula E: local times with GMT offsets become UTC', () => {
-  assert.equal(localToUtc('2025-12-06', '14:05', '-03:00').toISOString(), '2025-12-06T17:05:00.000Z');
-  assert.equal(localToUtc('2026-05-16', '15:00:00', '+02:00').toISOString(), '2026-05-16T13:00:00.000Z');
-  assert.equal(localToUtc('2026-01-10', '14:05', '-6').toISOString(), '2026-01-10T20:05:00.000Z');
-  assert.equal(localToUtc('2026-01-10', null, '-6'), null);
-  const race = { id: 'x', name: 'SAO PAULO E-PRIX', sequence: 1, city: 'São Paulo', country: 'BR', date: '2025-12-06' };
-  const out = parseFormulaESessions(race, { sessions: [
-    { sessionName: 'Free Practice 1', sessionDate: '2025-12-05', startTime: '16:00', finishTime: '16:30', offsetGMT: '-03:00' },
-    { sessionName: 'Qualifying', sessionDate: '2025-12-06', startTime: '10:40', finishTime: '11:55', offsetGMT: '-03:00' },
-    { sessionName: 'Race', sessionDate: '2025-12-06', startTime: '14:05', finishTime: '15:05', offsetGMT: '-03:00' }
-  ] });
-  assert.deepEqual(out.map(s => [s.name, s.kind, s.startsAt]), [
-    ['Free Practice 1', 'practice', '2025-12-05T19:00:00Z'], ['Qualifying', 'qualifying', '2025-12-06T13:40:00Z'], ['Race', 'race', '2025-12-06T17:05:00Z']
+test('Formula E: season calendar from the schema.org list', () => {
+  const rounds = parseCalendar(fixture('fe-calendar.html'));
+  assert.deepEqual(rounds.map(r => [r.round, r.name, r.city, r.country]), [
+    [1, 'Mexico City E-Prix', 'Mexico City', 'MX'], [8, 'Monaco E-Prix', 'Monaco', 'MC'], [9, 'Monaco E-Prix', 'Monaco', 'MC']
   ]);
-  assert.equal(out[0].event, 'Sao Paulo E-Prix');
-  assert.throws(() => parseFormulaESessions(race, { sessions: [{ sessionName: 'Race' }] }), /cannot read session time/);
+  assert.throws(() => parseCalendar('<html></html>'), /no season calendar/);
+});
+
+test('Formula E: venue tables, track time to UTC, double-headers kept apart', () => {
+  const tables = parseScheduleTables(fixture('fe-venue.html'));
+  assert.deepEqual(tables.map(t => [t.round, t.rows.length]), [[8, 3], [9, 2]], "the page does not list round 9's race yet");
+  const rounds = parseCalendar(fixture('fe-calendar.html'));
+  const zone = zoneFor('Monaco', 'MC');
+  assert.equal(zone, 'Europe/Monaco');
+  const r8 = sessionsFor(rounds.find(r => r.round === 8), tables[0], zone);
+  assert.deepEqual(r8.map(s => [s.name, s.kind, s.startsAt, s.endsAt]), [
+    ['Practice 1', 'practice', '2027-05-01T05:30:00Z', '2027-05-01T06:15:00Z'],
+    ['Qualifying', 'qualifying', '2027-05-01T08:00:00Z', '2027-05-01T09:10:00Z'],
+    ['Race', 'race', '2027-05-01T13:00:00Z', '2027-05-01T14:00:00Z']
+  ], 'Monaco in May is UTC+2');
+  const r9 = sessionsFor(rounds.find(r => r.round === 9), tables[1], zone);
+  assert.equal(r9[0].round, 9);
+  assert.notEqual(r8[0].id, r9[0].id);
+});
+
+test('Formula E: time zones and clock changes', () => {
+  assert.equal(zonedToUtc(2027, 0, 16, 15, 5, 'America/Mexico_City').toISOString(), '2027-01-16T21:05:00.000Z');
+  assert.equal(zonedToUtc(2027, 4, 29, 15, 0, 'Europe/London').toISOString(), '2027-05-29T14:00:00.000Z');
+  assert.equal(zonedToUtc(2027, 0, 16, 15, 0, 'Europe/London').toISOString(), '2027-01-16T15:00:00.000Z');
+  assert.equal(zoneFor('Austin', 'US'), 'America/Chicago');
+  assert.equal(zoneFor('Somewhere', 'US'), null, 'multi-zone countries need the city listed');
+  // A December session before a January race belongs to the year before.
+  const t = { round: 1, year: 2027, month: 0, rows: [{ name: 'Practice 1', day: 31, month: 11, from: [10, 0], to: [11, 0] }] };
+  assert.equal(sessionsFor({ name: 'X', round: 1 }, t, 'Europe/London')[0].startsAt, '2026-12-31T10:00:00Z');
 });
 
 test('OpenF1: latest position per driver, joined with drivers and gaps', () => {

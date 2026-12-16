@@ -94,12 +94,12 @@ There's no single free API for all five series, so each series has an ordered li
 | F1 | [Jolpica F1 API](https://github.com/jolpica/jolpica-f1) (Ergast-compatible), one request per season | sportstimes | Jolpica adds a season once F1 publishes the session times. Until then, the community calendar fills in. |
 | F2 | fiaformula2.com round pages | sportstimes | Each round page publishes its sessions as schema.org `SportsEvent` data (JSON-LD) with start and end times in UTC. Both races are listed as "Race": the first is the Sprint Race, the second the Feature Race. |
 | F3 | fiaformula3.com round pages | sportstimes | Same format as F2. |
-| Formula E | fiaformulae.com's API (`api.formula-e.pulselive.com`): championships → races → sessions | sportstimes | Local times with a GMT offset, converted to UTC. |
+| Formula E | fiaformulae.com: the calendar page's schema.org list of rounds, then each venue page's schedule table | sportstimes | Venue tables give local "track time"; converted to UTC with the venue's time zone (`TIME_ZONES` in `lib/sources/formulae.js`). A venue's rounds appear once Formula E puts the schedule on its page. A new venue in a country with several time zones (US, Brazil, Mexico) needs a line in `TIME_ZONES`; the import log says so. |
 | MotoGP | motogp.com's API (`api.motogp.pulselive.com`), `/events?seasonYear=` | sportstimes | MotoGP class only, tests skipped. Session times appear a few weeks before each event; until then the event is not listed. |
 
 [sportstimes/f1](https://github.com/sportstimes/f1) (MIT) is the hand-maintained JSON behind f1calendar.com and its sister sites. It covers every series here, plus IndyCar and F1 Academy.
 
-The official sites' APIs are undocumented: they are the sites' own backends. They're used gently (one import an hour, a few requests at a time), but they can change without notice. That's why every series has a fallback and every parser has a test with a real sample (`tests/fixtures/`).
+motogp.com's API is undocumented (it's the site's own backend), and the F2, F3 and Formula E pages are read for their published schedules. All of them are used gently (one import an hour, a few requests at a time), but they can change without notice. That's why every series has a fallback and every parser has a test with a real sample (`tests/fixtures/`).
 
 ### Running the import
 
@@ -146,7 +146,7 @@ Live timing from [OpenF1](https://openf1.org) needs their paid tier during sessi
 
 - `?at=2027-03-14T15:30:00Z` shows the page as it would look at any moment, using the real stored calendar, and keeps the clock running from there. Use it to design the 今 NOW and 次 NEXT states during an off-season. `/api/now?at=…` does the same for the feed. Previews never call OpenF1.
 - `?tz=Asia/Tokyo` shows another time zone (default `Europe/London`).
-- Useful moments in the 2027 calendar: MotoGP Thailand sprint `?at=2027-03-06T09:10:00Z`, the night before F1 Bahrain `?at=2027-03-11T21:00:00Z`, the F1 Bahrain race `?at=2027-03-14T15:30:00Z`.
+- Useful moments in the 2027 calendar: Formula E Mexico City race `?at=2027-01-16T21:20:00Z`, MotoGP Thailand sprint `?at=2027-03-06T09:10:00Z`, the night before F1 Bahrain `?at=2027-03-11T21:00:00Z`, the F1 Bahrain race `?at=2027-03-14T15:30:00Z`.
 - Design tokens are at the top of `css/site.css`. Series colours live in `lib/series.js` and come through the feed, so every client uses the same ones. The bar-display layout is the `@media (min-aspect-ratio: 3/1)` block.
 
 ## Local preview
@@ -166,5 +166,5 @@ No install is needed (Node 20 or later). Opening `index.html` directly as a file
 ## Known limits (v1)
 
 - 今 NOW follows the schedule, not the track: a delayed or red-flagged session shows as ended at its scheduled end. Live data (OpenF1 for F1) is the fix, and other series could follow.
-- MotoGP weekends appear once motogp.com publishes their session times, typically a few weeks ahead.
-- Formula E's API host couldn't be reached from the sandbox this was built in; see the import log for its status.
+- MotoGP weekends appear once motogp.com publishes their session times, typically a few weeks ahead. Formula E rounds appear once their venue page has a schedule.
+- The Formula E and F2/F3 readers depend on the sites' page layout. If a redesign breaks one, the import falls back to sportstimes (or keeps the last good schedule) and the import log shows the error.
