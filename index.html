@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Lights Out · 消灯</title>
+<meta name="description" content="What's on now and next in F1, F2, F3, Formula E and MotoGP.">
+<meta name="theme-color" content="#0c0c10">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<!-- Added to the home screen: full screen, drawn under a see-through status bar. -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Lights Out">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- Inter for text and numbers; Noto Sans JP only for the few kanji labels (subset with text=). -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;700&text=%E4%BB%8A%E6%AC%A1%E4%BA%88%E5%AE%9A%E6%B6%88%E7%81%AF%E9%9D%99&display=swap">
+<link rel="stylesheet" href="/css/site.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/" aria-label="Lights Out, 消灯">
+    <svg class="mark" viewBox="0 0 2000 1000" aria-hidden="true" focusable="false"><path fill="currentColor" d="M841 53C821 114 782 194 753 245L857 284C888 236 925 165 957 95ZM343 105C382 163 421 241 434 291L543 240C527 189 485 115 445 60ZM75 123C137 156 214 208 250 246L324 153C285 116 206 68 145 39ZM28 388C92 421 172 474 208 512L281 418C240 381 159 333 96 303ZM56 888 162 965C215 864 271 747 317 640L229 567C174 685 105 811 56 888ZM492 596H797V671H492ZM492 495V421H797V495ZM587 30V310H375V968H492V772H797V838C797 851 792 856 776 857C761 857 708 857 662 854C678 885 694 935 698 967C774 967 827 966 865 947C903 929 914 897 914 840V310H708V30Z M1074 239C1071 322 1058 430 1034 494L1124 527C1149 452 1162 338 1163 250ZM1365 216C1354 274 1331 355 1310 412V373V41H1195V373C1195 546 1179 737 1035 874C1061 894 1101 938 1119 966C1201 889 1249 797 1275 700C1317 747 1364 802 1391 840L1470 749C1443 721 1344 618 1299 580C1306 530 1308 479 1309 429L1375 457C1402 406 1434 323 1465 253ZM1450 101V219H1686V812C1686 830 1679 836 1659 837C1638 837 1563 838 1501 833C1520 868 1543 927 1549 963C1642 963 1708 961 1754 940C1799 919 1815 883 1815 814V219H1970V101Z"/></svg>
+    <span class="wordmark">Lights Out</span>
+  </a>
+  <!-- The five start lights: they come on as the next session nears and all go out when it starts. -->
+  <div class="lights" id="lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+</header>
+
+<main>
+  <section class="hero" id="hero" aria-live="polite"><p class="loading">Loading…</p></section>
+  <section class="panel hidden" id="order" aria-label="Live order"></section>
+  <section class="panel hidden" id="schedule" aria-label="Upcoming schedule"></section>
+  <section class="panel" id="series" aria-label="Next session in each series"></section>
+</main>
+
+<footer class="site-footer" id="footer">Unofficial fan project, not affiliated with any series, team or the FIA.</footer>
+
+<script src="/js/app.js"></script>
+</body>
+</html>

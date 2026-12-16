@@ -1,0 +1,161 @@
+/* ---------- Design tokens ---------- */
+/* Near-black like a darkened grandstand; one red for the start lights and anything live. Depth comes from
+   fill steps, never strokes (as in Formula Haiku). Series colours come from the feed, set inline as --c. */
+:root {
+  color-scheme: dark;
+  --bg: #0c0c10;
+  --glow: #2a0f12;            /* faint red glow at the top, like lights reflecting */
+  --surface: #15151b;
+  --surface-raised: #1d1d25;
+  --surface-hover: #25252f;
+  --text: #f4f1ea;            /* warm off-white, matches the icon */
+  --text-muted: #a6a3ad;
+  --text-subtle: #7d7a86;
+  --red: #ff3b30;             /* start lights, live */
+  --light-off: #2a1517;
+  --focus: #ff8a80;
+
+  --font: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-jp: "Noto Sans JP", "Hiragino Sans", "Yu Gothic", sans-serif;
+  --fs-label: 11px;
+  --fs-small: 12px;
+  --fs-base: 14px;
+  --fs-title: clamp(26px, 6vw, 40px);
+  --fs-count: clamp(44px, 13vw, 88px);
+
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 12px;
+  --space-lg: 16px;
+  --space-xl: 24px;
+  --gutter: 20px;
+  --content-width: 720px;
+  --radius-card: 24px;
+  --radius-inner: 14px;
+  --radius-pill: 999px;
+}
+
+/* ---------- Base ---------- */
+* { box-sizing: border-box }
+html { background: var(--bg) }
+body {
+  min-height: 100vh;
+  margin: 0;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  background: radial-gradient(120% 420px at 50% 0, var(--glow), var(--bg) 70%) no-repeat, var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: var(--fs-base);
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: "tnum" 1;  /* tabular figures: times and countdowns do not jiggle */
+}
+h1, h2, h3, p { margin: 0 }
+a { color: inherit }
+.hidden { display: none !important }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px }
+.jp { font-family: var(--font-jp); font-weight: 700; letter-spacing: 0 }
+
+main, .top, .site-footer { width: min(100% - 2 * var(--gutter), var(--content-width)); margin-inline: auto }
+main { display: grid; gap: var(--space-lg) }
+
+/* ---------- Header: 消灯 mark + start lights ---------- */
+.top { display: flex; align-items: center; justify-content: space-between; padding: var(--space-xl) 0 var(--space-lg) }
+.brand { display: flex; align-items: center; gap: var(--space-md); text-decoration: none }
+.mark { width: 64px; height: 32px; color: var(--text) }
+.wordmark { font-size: 15px; font-weight: 700; letter-spacing: .02em; color: var(--text-muted) }
+.lights { display: flex; gap: 6px }
+.lights i { width: 12px; height: 12px; border-radius: 50%; background: var(--light-off); transition: background .4s, box-shadow .4s }
+.lights i.on { background: var(--red); box-shadow: 0 0 10px #ff3b3099 }
+
+/* ---------- Labels ---------- */
+.label { display: inline-flex; align-items: center; gap: var(--space-sm); font-size: var(--fs-label); font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--text-muted) }
+.label .jp { font-size: 15px; color: var(--text) }
+.label.live, .label.live .jp { color: var(--red) }
+.pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--red); animation: pulse 1.6s ease-in-out infinite }
+@keyframes pulse { 50% { opacity: .25 } }
+@media (prefers-reduced-motion: reduce) { .pulse { animation: none } }
+
+.chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 3px 10px; border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--c, #888) 18%, transparent);
+  color: color-mix(in srgb, var(--c, #888) 70%, #fff);
+  font-size: var(--fs-small); font-weight: 700; letter-spacing: .04em; white-space: nowrap;
+}
+.chip::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--c, #888) }
+
+/* ---------- Hero: 今 NOW / 次 NEXT ---------- */
+.hero { padding: var(--space-xl); border-radius: var(--radius-card); background: var(--surface); display: grid; gap: var(--space-md) }
+.hero .loading, .hero .empty { color: var(--text-muted) }
+.hero-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md) }
+.hero h1 { font-size: var(--fs-title); font-weight: 800; letter-spacing: -.03em; line-height: 1.1 }
+.hero .session { font-size: 18px; font-weight: 600; color: var(--text-muted) }
+.hero .when { color: var(--text-muted); font-size: var(--fs-base) }
+.countdown { font-size: var(--fs-count); font-weight: 800; letter-spacing: -.04em; line-height: 1; margin-top: var(--space-sm) }
+.countdown .unit { font-size: .32em; font-weight: 600; color: var(--text-subtle); margin: 0 .35em 0 .08em; letter-spacing: 0 }
+.countdown.far { font-size: calc(var(--fs-count) * .7) }
+.progress { height: 4px; border-radius: 2px; background: var(--surface-raised); overflow: hidden; margin-top: var(--space-sm) }
+.progress span { display: block; height: 100%; background: var(--red); transition: width 1s linear }
+.also { display: grid; gap: var(--space-sm); margin-top: var(--space-sm); padding-top: var(--space-md); border-top: 1px solid var(--surface-raised) }
+.also-row { display: flex; gap: var(--space-sm); align-items: center; color: var(--text-muted) }
+.preview-note { font-size: var(--fs-small); color: #ffb020 }
+
+/* ---------- Panels ---------- */
+.panel { padding: var(--space-lg) var(--space-xl) var(--space-xl); border-radius: var(--radius-card); background: var(--surface) }
+.panel > .label { margin-bottom: var(--space-md) }
+.rows { display: grid }
+.row { display: grid; grid-template-columns: 1fr auto; gap: var(--space-md); align-items: end; padding: var(--space-md) 0; border-top: 1px solid var(--surface-raised) }
+.row:first-child { border-top: 0; padding-top: 0 }
+.row .what { min-width: 0; display: grid; gap: 2px }
+.row .meta { display: flex; align-items: center; gap: var(--space-sm); margin-bottom: 4px }
+.row .meta .sub { color: #ffb020 }
+.row .meta .sub:empty { display: none }
+.row .event { font-weight: 600; font-size: 15px; line-height: 1.25 }
+.row .sub { color: var(--text-subtle); font-size: var(--fs-small) }
+.row .right { text-align: right; white-space: nowrap }
+.row .rel { font-weight: 700 }
+.row .rel.live { color: var(--red) }
+.row.off .event { color: var(--text-subtle); font-weight: 500 }
+#schedule .row .meta .sub { color: var(--text-muted) }
+
+/* Schedule (quiet state): grouped by weekend */
+.day { font-size: var(--fs-small); color: var(--text-subtle); font-weight: 600; padding-top: var(--space-md) }
+
+/* Live order (F1) */
+.order { display: grid; grid-template-columns: 28px 4px 48px 1fr auto; gap: 6px var(--space-md); align-items: center }
+.order .pos { font-weight: 800; text-align: right }
+.order .bar { width: 4px; height: 18px; border-radius: 2px; background: var(--c, #555) }
+.order .code { font-weight: 700 }
+.order .name { color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.order .gap { color: var(--text-muted); text-align: right }
+.note { color: var(--text-subtle); font-size: var(--fs-small) }
+
+.site-footer { padding: var(--space-xl) 0 calc(var(--space-xl) + 8px); color: var(--text-subtle); font-size: var(--fs-small); line-height: 1.6 }
+.site-footer a { color: var(--text-muted) }
+
+/* ---------- Bar display (Waveshare 8.8", 1920×480) and other very wide, short screens ---------- */
+/* Hero on the left, series on the right; everything else hidden. A first pass to iterate on. */
+@media (min-aspect-ratio: 3/1) {
+  body { overflow: hidden }
+  .top { display: none }
+  main { width: 100%; height: 100vh; padding: 3vh 2vw; grid-template-columns: 1.1fr 1fr; gap: 2vw }
+  #order, #schedule, .site-footer { display: none !important }
+  .hero, .panel { height: 94vh; overflow: hidden }
+  .hero { align-content: center }
+  .countdown { font-size: 16vh }
+  .hero h1 { font-size: 10vh }
+  .panel { padding: 3vh 2vw }
+  .rows { gap: 0 }
+  .row { padding: 1.6vh 0; grid-template-columns: 1fr auto; align-items: center }
+  .row .what { grid-template-columns: 14vh 1fr; column-gap: 1.5vw; align-items: center }
+  .row .meta { grid-row: span 2; margin: 0 }
+  .row .meta .sub { display: none }
+  .row .event { font-size: 3.8vh }
+  .row .sub, .row .right .sub { font-size: 2.6vh }
+  .row .rel { font-size: 3.6vh }
+  .chip { font-size: 2.6vh; padding: .4vh 1.2vh }
+  .hero .session { font-size: 4.4vh }
+  .hero .when, .label { font-size: 2.6vh }
+  .label .jp { font-size: 3.4vh }
+}

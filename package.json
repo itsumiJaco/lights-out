@@ -1,0 +1,12 @@
+{
+  "name": "lights-out",
+  "private": true,
+  "description": "Lights Out · 消灯: a one-screen motorsport now & next.",
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/serve.js",
+    "import": "node scripts/import-schedule.js",
+    "test": "node --test tests/*.test.js",
+    "test:browser": "node --test tests/browser.test.cjs"
+  }
+}
