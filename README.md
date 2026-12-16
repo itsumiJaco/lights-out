@@ -1,5 +1,7 @@
 # Lights Out · 消灯
 
+**Live: https://lights-out-eta.vercel.app** · feed: https://lights-out-eta.vercel.app/api/now
+
 A personal, one-screen motorsport "now & next". No tabs and no archive: only what's on now and what's coming next, across Formula 1, Formula 2, Formula 3, Formula E and MotoGP.
 
 消灯 (*shōtō*) means "lights out".
@@ -139,8 +141,8 @@ Live timing from [OpenF1](https://openf1.org) needs their paid tier during sessi
 ## Clients
 
 - **Web page**: `/`. Installable (`manifest.webmanifest`). It refreshes when the feed says the answer will change, and when you come back to the tab.
-- **Phone widget**: `widgets/scriptable.js` for [Scriptable](https://scriptable.app) on iOS (free). Paste it into a new script, set `FEED` to your Vercel address, then add a Scriptable widget and pick the script. It shows 今 NOW or 次 NEXT with a timer that iOS keeps counting.
-- **Bar display (later)**: the page has a first layout for very wide screens (aspect ratio 3:1 or wider, such as the Waveshare 8.8" 1920×480): main card on the left, series on the right, nothing to scroll. On a Raspberry Pi Zero 2 W run Chromium in kiosk mode, for example `chromium-browser --kiosk --noerrdialogs --disable-infobars https://YOUR-PROJECT.vercel.app/`. The page uses UK time whatever the Pi's own clock zone.
+- **Phone widget**: `widgets/scriptable.js` for [Scriptable](https://scriptable.app) on iOS (free). Paste it into a new script, then add a Scriptable widget and pick the script. It shows 今 NOW or 次 NEXT with a timer that iOS keeps counting.
+- **Bar display (later)**: the page has a first layout for very wide screens (aspect ratio 3:1 or wider, such as the Waveshare 8.8" 1920×480): main card on the left, series on the right, nothing to scroll. On a Raspberry Pi Zero 2 W run Chromium in kiosk mode, for example `chromium-browser --kiosk --noerrdialogs --disable-infobars https://lights-out-eta.vercel.app/`. The page uses UK time whatever the Pi's own clock zone.
 
 ## Designing against real data
 

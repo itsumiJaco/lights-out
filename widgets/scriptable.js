@@ -1,10 +1,10 @@
 // Lights Out · 消灯 home-screen widget for Scriptable (https://scriptable.app, free, iOS).
 //
-// Setup: in Scriptable tap +, paste this file, set FEED below to your Vercel address, save. Then add a
+// Setup: in Scriptable tap +, paste this file, save. Then add a
 // Scriptable widget to the home screen (small or medium), long-press it → Edit Widget → Script: this one.
 // iOS decides how often widgets refresh (usually every 5–15 minutes), so the widget shows the start time and
 // lets iOS count down live with a timer text, rather than showing a countdown that would go stale.
-const FEED = 'https://YOUR-PROJECT.vercel.app/api/now';
+const FEED = 'https://lights-out-eta.vercel.app/api/now';
 
 const RED = new Color('#ff3b30'), BG = new Color('#0c0c10'), TEXT = new Color('#f4f1ea'), MUTED = new Color('#a6a3ad');
 

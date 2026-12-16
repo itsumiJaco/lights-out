@@ -4,9 +4,11 @@
 
 - Never push to `main` directly. Work on a branch named `claude/<topic>` and push it; Vercel builds a
   preview deployment for every branch push.
-- After pushing, find the preview URL (Vercel reports it to GitHub as a deployment status:
-  `gh api repos/itsumiJaco/lights-out/deployments?ref=<branch>` then `…/deployments/<id>/statuses`),
-  check it, and give it to the owner.
+- After pushing, wait for Vercel's commit status (`gh api repos/itsumiJaco/lights-out/commits/<sha>/statuses`,
+  context "Vercel", state "success"), then check the branch preview and give its URL to the owner. The
+  branch preview lives at `https://lights-out-git-<branch, with / as ->-its-jaco.vercel.app`
+  (e.g. `claude/live-url` → `lights-out-git-claude-live-url-its-jaco.vercel.app`).
+- Production: https://lights-out-eta.vercel.app (Vercel project `its-jaco/lights-out`, connected to GitHub).
 - Merge into `main` only when the owner says so. A merge to `main` is what goes live (Vercel production).
 - The hourly "Import schedules" GitHub Action is the one exception: it commits `data/schedule.json` to
   `main` by itself, only when a schedule changes.
