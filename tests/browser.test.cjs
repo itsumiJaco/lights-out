@@ -27,8 +27,8 @@ async function moments() {
   const out = [['now', '/', null]];
   const first = feed.upcoming[0];
   if (first) {
-    out.push(['next', '/?at=' + new Date(Date.parse(first.startsAt) - 3600e3).toISOString(), /Next/]);
-    out.push(['live', '/?at=' + new Date(Date.parse(first.startsAt) + 60e3).toISOString(), /Now/]);
+    out.push(['next', '/?at=' + new Date(Date.parse(first.startsAt) - 3600e3).toISOString(), /next/i]);
+    out.push(['live', '/?at=' + new Date(Date.parse(first.startsAt) + 60e3).toISOString(), /live now/i]);
   }
   return out;
 }
@@ -47,7 +47,8 @@ test('every state renders without errors at every size', async () => {
       await page.waitForFunction(() => !document.querySelector('#hero .loading'));
       const hero = await page.textContent('#hero');
       if (expect) assert.match(hero, expect, `${name} @ ${size}`);
-      assert.equal(await page.locator('#series .row').count(), 5, `${name} @ ${size}: one row per series`);
+      if (size !== 'bar') assert.equal(await page.locator('#rows section').count(), 6, `${name} @ ${size}: live & upcoming plus one row per series`);
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `${name} @ ${size}: no sideways scrolling`);
       assert.deepEqual(problems, [], `${name} @ ${size}`);
       await page.close();
     }
@@ -68,4 +69,18 @@ test('the countdown ticks', async () => {
 test('the manifest and icons load', async () => {
   const manifest = await (await fetch(`${BASE}/manifest.webmanifest`)).json();
   for (const icon of manifest.icons) assert.equal((await fetch(BASE + icon.src)).status, 200, icon.src);
+});
+
+test('the series filter hides a series and remembers it', async () => {
+  const page = await browser.newPage();
+  await page.goto(BASE + '/');
+  await page.waitForSelector('#filters [data-series="f1"]');
+  await page.click('#filters [data-series="f1"]');
+  assert.equal(await page.locator('#rows section[aria-label="Formula 1"]').count(), 0);
+  await page.reload();
+  await page.waitForSelector('#filters [data-series="f1"]');
+  assert.equal(await page.getAttribute('#filters [data-series="f1"]', 'aria-pressed'), 'false');
+  await page.click('#filters [data-all]');
+  assert.equal(await page.locator('#rows section[aria-label="Formula 1"]').count(), 1);
+  await page.close();
 });

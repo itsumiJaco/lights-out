@@ -14,7 +14,11 @@ The screen has three states:
 | **次 NEXT** | the next session starts within 72 hours | a live countdown to the next session across every series |
 | **Quiet** | nothing starts within 72 hours | the next session, plus **予定 Coming up**: the next race weekends across every series |
 
-A **By series** list under the main card always shows each series' live or next session. The five start lights in the header come on one by one as the next session nears (at 72 h, 24 h, 6 h, 1 h and 5 minutes out) and all go out when it starts.
+The main card shows the event (series logo, name, circuit, dates) on the left and the time on the right: the countdown in **my time** with the **track time** below it, or, while live, the session on now with a progress bar. A strip under it lists every session of that weekend as done, on now, next or later.
+
+Below come horizontally scrolling rows of cards: **Live & upcoming** (every session, soonest first), then one row per series with its next race weekends and how many rounds are left. Filter chips with the series logos switch series off and on; the choice is kept on the device. The five start lights in the header come on one by one as the next session nears (at 72 h, 24 h, 6 h, 1 h and 5 minutes out) and all go out when it starts.
+
+The only images are the five official series logos (`assets/series/`).
 
 ## Architecture
 
@@ -60,6 +64,8 @@ A **By series** list under the main card always shows each series' live or next 
                 "source": "Jolpica F1 API", "updatedAt": "…",
                 "live": Session | null, "next": Session | null } … ],
   "upcoming": [ Session… ],      // next 20 sessions
+  // each series entry also has "logo" ("/assets/series/f1.svg"), "eventsAhead" (weekends left) and
+  // "events": its next 8 weekends, each with every session of the weekend (finished ones included)
   "events": [ { "series", "event", "startsAt", "endsAt", "main": {…race…}, "sessions": [ … ] } … ],  // next 12 weekends
   "f1Live": { "available": false, "reason": "disabled" }   // or the live order, see below
 }
@@ -69,12 +75,14 @@ A **Session** looks like this:
 
 ```json
 { "id": "f1-2027-03-14-bahrain-grand-prix-race", "series": "f1", "seriesName": "Formula 1", "seriesShort": "F1",
-  "colour": "#ff3b30", "event": "Bahrain Grand Prix", "round": 1, "location": "Sakhir", "country": null,
+  "colour": "#e10600", "event": "Bahrain Grand Prix", "round": 1, "location": "Sakhir", "country": "Bahrain",
+  "circuit": "Bahrain International Circuit", "timeZone": "Asia/Bahrain",
   "name": "Race", "kind": "race", "startsAt": "2027-03-14T15:00:00Z", "endsAt": "2027-03-14T17:00:00Z" }
 ```
 
 - `kind` is one of `practice`, `qualifying`, `sprint`, `race`, `other`.
-- All times are UTC. Clients show them in UK time.
+- All times are UTC. Clients show them in UK time, plus the track time using `timeZone` (the circuit's IANA zone).
+- `circuit` and `timeZone` come from the source where it gives them (MotoGP, Formula E's zone), otherwise from the venue table `lib/venues.js`, keyed by location. A new venue needs a line there; the import log lists sessions without a time zone. `circuit` can be null.
 - `endsAt` comes from the source where it gives one (MotoGP, F2, F3, Formula E). Otherwise it's a typical length for that kind of session, so the 今 NOW state follows the published schedule, not the actual flag. Red flags and delays aren't reflected until live timing is used.
 
 When OpenF1 is set up and an F1 session is on, `f1Live` carries the running order:
@@ -149,7 +157,9 @@ Live timing from [OpenF1](https://openf1.org) needs their paid tier during sessi
 - `?at=2027-03-14T15:30:00Z` shows the page as it would look at any moment, using the real stored calendar, and keeps the clock running from there. Use it to design the 今 NOW and 次 NEXT states during an off-season. `/api/now?at=…` does the same for the feed. Previews never call OpenF1.
 - `?tz=Asia/Tokyo` shows another time zone (default `Europe/London`).
 - Useful moments in the 2027 calendar: Formula E Mexico City race `?at=2027-01-16T21:20:00Z`, MotoGP Thailand sprint `?at=2027-03-06T09:10:00Z`, the night before F1 Bahrain `?at=2027-03-11T21:00:00Z`, the F1 Bahrain race `?at=2027-03-14T15:30:00Z`.
-- Design tokens are at the top of `css/site.css`. Series colours live in `lib/series.js` and come through the feed, so every client uses the same ones. The bar-display layout is the `@media (min-aspect-ratio: 3/1)` block.
+- Design tokens are at the top of `css/site.css`: slate background, hairline borders, lime `--accent` for labels, red for live. Type: Archivo at its widest (`wdth` 125) for event names and the countdown, JetBrains Mono for labels, Inter for text.
+- Series colours live in `lib/series.js` and come through the feed, so every client uses the same ones; F1, F2 and F3 follow their logos. Logos are in `assets/series/<id>.svg`, taken from each series' own website, cropped to the mark and recoloured for dark backgrounds.
+- The bar-display layout is the `@media (min-aspect-ratio: 3/1)` block: just the main card, full screen.
 
 ## Local preview
 

@@ -1,38 +1,45 @@
 /* ---------- Design tokens ---------- */
-/* Near-black like a darkened grandstand; one red for the start lights and anything live. Depth comes from
-   fill steps, never strokes (as in Formula Haiku). Series colours come from the feed, set inline as --c. */
+/* Flat slate like a darkened pit wall; hairline borders, no images beyond the series logos. Series colours
+   come from the feed and are set inline as --c on whatever belongs to that series. */
 :root {
   color-scheme: dark;
-  --bg: #0c0c10;
-  --glow: #2a0f12;            /* faint red glow at the top, like lights reflecting */
-  --surface: #15151b;
-  --surface-raised: #1d1d25;
-  --surface-hover: #25252f;
-  --text: #f4f1ea;            /* warm off-white, matches the icon */
-  --text-muted: #a6a3ad;
-  --text-subtle: #7d7a86;
-  --red: #ff3b30;             /* start lights, live */
-  --light-off: #2a1517;
-  --focus: #ff8a80;
+  --bg: #0f141b;
+  --surface: #151b24;
+  --surface-raised: #1b222d;
+  --surface-hover: #212a37;
+  --line: #2a3341;              /* hairline borders */
+  --line-strong: #3a4556;
+  --text: #f4f1ea;
+  --text-muted: #a3abb8;
+  --text-subtle: #6f7a8a;
+  --accent: #d4f25a;            /* labels, "next" markers: the lime of the Formula Haiku next-round card */
+  --red: #ff3b30;               /* start lights, live */
+  --light-off: #262d38;
+  --focus: #d4f25a;
 
   --font: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: Archivo, "Arial Black", Inter, sans-serif;   /* used at wdth 125: wide, like the reference */
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
   --font-jp: "Noto Sans JP", "Hiragino Sans", "Yu Gothic", sans-serif;
+
   --fs-label: 11px;
   --fs-small: 12px;
   --fs-base: 14px;
-  --fs-title: clamp(26px, 6vw, 40px);
-  --fs-count: clamp(44px, 13vw, 88px);
+  --fs-title: clamp(26px, 5.2vw, 56px);
+  --fs-count: clamp(34px, 7vw, 72px);
 
   --space-xs: 4px;
   --space-sm: 8px;
   --space-md: 12px;
   --space-lg: 16px;
   --space-xl: 24px;
-  --gutter: 20px;
-  --content-width: 720px;
-  --radius-card: 24px;
-  --radius-inner: 14px;
+  --space-2xl: 36px;
+  --gutter: clamp(16px, 3vw, 40px);
+  --content-width: 1360px;
+  --radius-card: 14px;
+  --radius-inner: 10px;
   --radius-pill: 999px;
+  --card-width: clamp(240px, 26vw, 300px);
 }
 
 /* ---------- Base ---------- */
@@ -42,120 +49,177 @@ body {
   min-height: 100vh;
   margin: 0;
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
-  background: radial-gradient(120% 420px at 50% 0, var(--glow), var(--bg) 70%) no-repeat, var(--bg);
+  background: var(--bg);
   color: var(--text);
   font-family: var(--font);
   font-size: var(--fs-base);
   line-height: 1.45;
   -webkit-font-smoothing: antialiased;
-  font-feature-settings: "tnum" 1;  /* tabular figures: times and countdowns do not jiggle */
+  font-feature-settings: "tnum" 1;
 }
 h1, h2, h3, p { margin: 0 }
 a { color: inherit }
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer }
 .hidden { display: none !important }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px }
 .jp { font-family: var(--font-jp); font-weight: 700; letter-spacing: 0 }
 
-main, .top, .site-footer { width: min(100% - 2 * var(--gutter), var(--content-width)); margin-inline: auto }
-main { display: grid; gap: var(--space-lg) }
+.top, .filters, main, .site-footer { width: min(100% - 2 * var(--gutter), var(--content-width)); margin-inline: auto }
+main { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2xl) }
+main > *, #rows > section { min-width: 0 }
 
-/* ---------- Header: 消灯 mark + start lights ---------- */
-.top { display: flex; align-items: center; justify-content: space-between; padding: var(--space-xl) 0 var(--space-lg) }
-.brand { display: flex; align-items: center; gap: var(--space-md); text-decoration: none }
-.mark { width: 64px; height: 32px; color: var(--text) }
-.wordmark { font-size: 15px; font-weight: 700; letter-spacing: .02em; color: var(--text-muted) }
-.lights { display: flex; gap: 6px }
-.lights i { width: 12px; height: 12px; border-radius: 50%; background: var(--light-off); transition: background .4s, box-shadow .4s }
-.lights i.on { background: var(--red); box-shadow: 0 0 10px #ff3b3099 }
-
-/* ---------- Labels ---------- */
-.label { display: inline-flex; align-items: center; gap: var(--space-sm); font-size: var(--fs-label); font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--text-muted) }
-.label .jp { font-size: 15px; color: var(--text) }
-.label.live, .label.live .jp { color: var(--red) }
-.pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--red); animation: pulse 1.6s ease-in-out infinite }
+/* Shared type */
+.display { font-family: var(--font-display); font-stretch: 125%; font-variation-settings: "wdth" 125; font-weight: 900; text-transform: uppercase; letter-spacing: -.01em; line-height: .98 }
+.eyebrow { font-family: var(--font-mono); font-size: var(--fs-small); font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); display: inline-flex; align-items: center; gap: var(--space-sm) }
+.eyebrow .jp { font-size: 14px }
+.eyebrow.live { color: var(--red) }
+.eyebrow .sep { color: var(--text-subtle) }
+.mono-label { font-family: var(--font-display); font-stretch: 125%; font-variation-settings: "wdth" 125; font-weight: 800; text-transform: uppercase; font-size: 13px; letter-spacing: .02em; color: var(--text-muted) }
+.pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--red); animation: pulse 1.6s ease-in-out infinite; flex: none }
 @keyframes pulse { 50% { opacity: .25 } }
 @media (prefers-reduced-motion: reduce) { .pulse { animation: none } }
+.logo { display: block; height: 16px; width: auto; max-width: 112px; object-fit: contain; object-position: left center }
 
-.chip {
-  display: inline-flex; align-items: center; gap: 6px;
-  padding: 3px 10px; border-radius: var(--radius-pill);
-  background: color-mix(in srgb, var(--c, #888) 18%, transparent);
-  color: color-mix(in srgb, var(--c, #888) 70%, #fff);
-  font-size: var(--fs-small); font-weight: 700; letter-spacing: .04em; white-space: nowrap;
+/* ---------- Header ---------- */
+.top { display: flex; align-items: center; justify-content: space-between; padding: var(--space-xl) 0 var(--space-lg) }
+.brand { display: flex; align-items: center; gap: var(--space-md); text-decoration: none }
+.mark { width: 56px; height: 28px; color: var(--text) }
+.wordmark { font-family: var(--font-display); font-stretch: 125%; font-variation-settings: "wdth" 125; font-weight: 800; font-size: 13px; letter-spacing: .04em; text-transform: uppercase; color: var(--text-muted) }
+.top-right { display: flex; align-items: center; gap: var(--space-lg) }
+.lights { display: flex; gap: 6px }
+.lights i { width: 11px; height: 11px; border-radius: 50%; background: var(--light-off); transition: background .4s, box-shadow .4s }
+.lights i.on { background: var(--red); box-shadow: 0 0 10px #ff3b3099 }
+.clock { font-family: var(--font-mono); font-size: var(--fs-small); color: var(--text-muted); white-space: nowrap }
+
+/* ---------- Series filter chips ---------- */
+.filters { display: flex; gap: var(--space-sm); overflow-x: auto; padding-bottom: var(--space-lg); scrollbar-width: none }
+.filters::-webkit-scrollbar { display: none }
+.chip-btn {
+  position: relative; display: inline-flex; align-items: center; gap: var(--space-sm); flex: none;
+  height: 38px; padding: 0 var(--space-lg); border-radius: var(--radius-pill);
+  border: 1px solid var(--line); background: var(--surface); color: var(--text-muted);
+  font-weight: 600; font-size: 13px; transition: background .15s, border-color .15s, opacity .15s;
 }
-.chip::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--c, #888) }
+.chip-btn:hover { background: var(--surface-hover) }
+.chip-btn .logo { height: 14px; max-width: 96px }
+.chip-btn[aria-pressed="true"] { border-color: color-mix(in srgb, var(--c, var(--text)) 70%, transparent); background: color-mix(in srgb, var(--c, var(--text)) 12%, var(--surface)); color: var(--text) }
+.chip-btn[aria-pressed="false"] .logo { opacity: .35; filter: grayscale(1) }
+.chip-btn .count { font-family: var(--font-mono); font-size: var(--fs-label); color: var(--red) }
 
-/* ---------- Hero: 今 NOW / 次 NEXT ---------- */
-.hero { padding: var(--space-xl); border-radius: var(--radius-card); background: var(--surface); display: grid; gap: var(--space-md) }
-.hero .loading, .hero .empty { color: var(--text-muted) }
-.hero-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md) }
-.hero h1 { font-size: var(--fs-title); font-weight: 800; letter-spacing: -.03em; line-height: 1.1 }
-.hero .session { font-size: 18px; font-weight: 600; color: var(--text-muted) }
-.hero .when { color: var(--text-muted); font-size: var(--fs-base) }
-.countdown { font-size: var(--fs-count); font-weight: 800; letter-spacing: -.04em; line-height: 1; margin-top: var(--space-sm) }
-.countdown .unit { font-size: .32em; font-weight: 600; color: var(--text-subtle); margin: 0 .35em 0 .08em; letter-spacing: 0 }
-.countdown.far { font-size: calc(var(--fs-count) * .7) }
-.progress { height: 4px; border-radius: 2px; background: var(--surface-raised); overflow: hidden; margin-top: var(--space-sm) }
+/* ---------- Hero ---------- */
+.hero {
+  position: relative; overflow: hidden;
+  border: 1px solid var(--line); border-radius: var(--radius-card);
+  background:
+    linear-gradient(100deg, color-mix(in srgb, var(--c, #fff) 16%, transparent) 0%, transparent 55%),
+    var(--surface);
+  display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+}
+.hero.live { border-color: color-mix(in srgb, var(--red) 55%, var(--line)) }
+.hero .loading, .hero .empty { padding: var(--space-2xl); color: var(--text-muted) }
+.hero-main, .hero-time { padding: clamp(20px, 3vw, 40px) }
+.hero-main { display: grid; gap: var(--space-md); align-content: start }
+.hero-main .logo { height: 22px; max-width: 150px; margin-bottom: var(--space-xs) }
+.hero h1 { font-size: var(--fs-title); overflow-wrap: anywhere }
+.venue { color: var(--text-muted); font-size: 16px }
+.dates { color: var(--text-subtle); font-size: var(--fs-base) }
+.hero-time { display: grid; gap: var(--space-sm); align-content: center; border-left: 1px solid var(--line) }
+.hero-time .session-name { font-family: var(--font-display); font-stretch: 125%; font-variation-settings: "wdth" 125; font-weight: 800; font-size: clamp(16px, 2vw, 22px); text-transform: uppercase }
+.countdown { font-size: var(--fs-count); line-height: 1; white-space: nowrap }
+.countdown .unit { font-size: .4em; color: var(--text-subtle); margin: 0 .3em 0 .06em; font-weight: 800 }
+.my-time { font-size: 17px; font-weight: 600 }
+.track-time { color: var(--text-muted) }
+.progress { height: 4px; border-radius: 2px; background: var(--surface-hover); overflow: hidden; margin: var(--space-xs) 0 }
 .progress span { display: block; height: 100%; background: var(--red); transition: width 1s linear }
-.also { display: grid; gap: var(--space-sm); margin-top: var(--space-sm); padding-top: var(--space-md); border-top: 1px solid var(--surface-raised) }
-.also-row { display: flex; gap: var(--space-sm); align-items: center; color: var(--text-muted) }
-.preview-note { font-size: var(--fs-small); color: #ffb020 }
+.preview-note { font-family: var(--font-mono); font-size: var(--fs-label); color: #ffb020; text-transform: uppercase; letter-spacing: .05em }
 
-/* ---------- Panels ---------- */
-.panel { padding: var(--space-lg) var(--space-xl) var(--space-xl); border-radius: var(--radius-card); background: var(--surface) }
-.panel > .label { margin-bottom: var(--space-md) }
-.rows { display: grid }
-.row { display: grid; grid-template-columns: 1fr auto; gap: var(--space-md); align-items: end; padding: var(--space-md) 0; border-top: 1px solid var(--surface-raised) }
-.row:first-child { border-top: 0; padding-top: 0 }
-.row .what { min-width: 0; display: grid; gap: 2px }
-.row .meta { display: flex; align-items: center; gap: var(--space-sm); margin-bottom: 4px }
-.row .meta .sub { color: #ffb020 }
-.row .meta .sub:empty { display: none }
-.row .event { font-weight: 600; font-size: 15px; line-height: 1.25 }
-.row .sub { color: var(--text-subtle); font-size: var(--fs-small) }
-.row .right { text-align: right; white-space: nowrap }
-.row .rel { font-weight: 700 }
-.row .rel.live { color: var(--red) }
-.row.off .event { color: var(--text-subtle); font-weight: 500 }
-#schedule .row .meta .sub { color: var(--text-muted) }
+/* The weekend strip: every session of the hero's weekend, done / on now / next / later. */
+.weekend { grid-column: 1 / -1; position: relative; display: flex; gap: 1px; overflow-x: auto; border-top: 1px solid var(--line); background: var(--line); scrollbar-width: none }
+.weekend::-webkit-scrollbar { display: none }
+.wk { flex: 1 0 140px; padding: var(--space-md) var(--space-lg); background: var(--surface); display: grid; gap: 2px; position: relative }
+.wk .wk-state { font-family: var(--font-mono); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--text-subtle) }
+.wk .wk-name { font-weight: 700; white-space: nowrap }
+.wk .wk-when { color: var(--text-muted); font-size: var(--fs-small); white-space: nowrap }
+.wk.done { opacity: .45 }
+.wk.live { background: color-mix(in srgb, var(--red) 10%, var(--surface)) }
+.wk.live .wk-state { color: var(--red) }
+.wk.next .wk-state { color: var(--accent) }
+.wk.next::before, .wk.live::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px; background: var(--accent) }
+.wk.live::before { background: var(--red) }
+.wk.race .wk-name { color: var(--text) }
 
-/* Schedule (quiet state): grouped by weekend */
-.day { font-size: var(--fs-small); color: var(--text-subtle); font-weight: 600; padding-top: var(--space-md) }
-
-/* Live order (F1) */
+/* ---------- F1 live order ---------- */
+.panel { border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--surface); padding: var(--space-xl) }
+.panel > .eyebrow { margin-bottom: var(--space-md) }
 .order { display: grid; grid-template-columns: 28px 4px 48px 1fr auto; gap: 6px var(--space-md); align-items: center }
-.order .pos { font-weight: 800; text-align: right }
+.order .pos { font-weight: 800; text-align: right; font-family: var(--font-mono) }
 .order .bar { width: 4px; height: 18px; border-radius: 2px; background: var(--c, #555) }
 .order .code { font-weight: 700 }
 .order .name { color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
-.order .gap { color: var(--text-muted); text-align: right }
+.order .gap { color: var(--text-muted); text-align: right; font-family: var(--font-mono); font-size: var(--fs-small) }
 .note { color: var(--text-subtle); font-size: var(--fs-small) }
 
-.site-footer { padding: var(--space-xl) 0 calc(var(--space-xl) + 8px); color: var(--text-subtle); font-size: var(--fs-small); line-height: 1.6 }
-.site-footer a { color: var(--text-muted) }
+/* ---------- Rows of cards ---------- */
+#rows { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2xl) }
+.row-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); margin-bottom: var(--space-md) }
+.row-title { display: flex; align-items: center; gap: var(--space-md); font-size: 18px; font-weight: 700 }
+.row-title .logo { height: 18px; max-width: 120px }
+.row-title .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--red) }
+.row-meta { color: var(--text-subtle); font-size: 13px; white-space: nowrap }
+.track { display: grid; grid-auto-flow: column; grid-auto-columns: var(--card-width); gap: var(--space-md); overflow-x: auto; scroll-snap-type: x proximity; padding-bottom: var(--space-sm); scrollbar-width: thin; scrollbar-color: var(--line) transparent;
+  mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent); }
+.track > * { scroll-snap-align: start }
+
+.card {
+  display: grid; grid-template-rows: auto 1fr auto; min-height: 168px;
+  border: 1px solid var(--line); border-radius: var(--radius-card); overflow: hidden;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--c, #fff) 14%, transparent), transparent 60%), var(--surface);
+}
+.card.live { border-color: color-mix(in srgb, var(--red) 60%, var(--line)) }
+.card-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); padding: var(--space-md) var(--space-lg) 0 }
+.card-head .who { display: flex; align-items: center; gap: var(--space-sm); min-width: 0; font-family: var(--font-mono); font-size: var(--fs-label); color: var(--text-muted); text-transform: uppercase; letter-spacing: .05em }
+.card-body { padding: var(--space-md) var(--space-lg); display: grid; gap: var(--space-xs); align-content: start }
+.card-body .ev { font-size: 17px; line-height: 1.05 }
+.card-body .what { color: var(--text-muted); font-weight: 600 }
+.card-body .what.race { color: var(--text) }
+.card-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); padding: var(--space-sm) var(--space-lg); border-top: 1px solid var(--line); font-size: var(--fs-small); color: var(--text-muted); background: color-mix(in srgb, #000 18%, transparent) }
+.card-foot .when { font-weight: 700; color: var(--text); white-space: nowrap }
+.card-foot .tag { font-family: var(--font-mono); font-size: 10px; text-transform: uppercase; letter-spacing: .04em; color: var(--text-subtle); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0 }
+.card.empty { place-content: center; min-height: 120px; color: var(--text-subtle); padding: var(--space-lg); background: var(--surface) }
+
+.badge { font-family: var(--font-mono); font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; padding: 3px 7px; border-radius: 5px; background: var(--surface-hover); color: var(--text-muted); white-space: nowrap; display: inline-flex; align-items: center; gap: 5px }
+.badge.live { background: var(--red); color: #fff }
+.badge.soon { background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accent) }
+
+.site-footer { padding: var(--space-2xl) 0 calc(var(--space-2xl) + 8px); color: var(--text-subtle); font-size: var(--fs-small); line-height: 1.6 }
+
+/* ---------- Phones ---------- */
+@media (max-width: 720px) {
+  .hero { grid-template-columns: 1fr }
+  .hero-time { border-left: 0; border-top: 1px solid var(--line) }
+  .clock { display: none }
+  .row-meta:not(:empty) { font-size: 11px }
+  #rows section:first-child .row-meta { display: none }
+  :root { --card-width: 78vw }
+}
 
 /* ---------- Bar display (Waveshare 8.8", 1920×480) and other very wide, short screens ---------- */
-/* Hero on the left, series on the right; everything else hidden. A first pass to iterate on. */
+/* Just the hero, filling the screen. A first pass to iterate on. */
 @media (min-aspect-ratio: 3/1) {
   body { overflow: hidden }
-  .top { display: none }
-  main { width: 100%; height: 100vh; padding: 3vh 2vw; grid-template-columns: 1.1fr 1fr; gap: 2vw }
-  #order, #schedule, .site-footer { display: none !important }
-  .hero, .panel { height: 94vh; overflow: hidden }
-  .hero { align-content: center }
-  .countdown { font-size: 16vh }
-  .hero h1 { font-size: 10vh }
-  .panel { padding: 3vh 2vw }
-  .rows { gap: 0 }
-  .row { padding: 1.6vh 0; grid-template-columns: 1fr auto; align-items: center }
-  .row .what { grid-template-columns: 14vh 1fr; column-gap: 1.5vw; align-items: center }
-  .row .meta { grid-row: span 2; margin: 0 }
-  .row .meta .sub { display: none }
-  .row .event { font-size: 3.8vh }
-  .row .sub, .row .right .sub { font-size: 2.6vh }
-  .row .rel { font-size: 3.6vh }
-  .chip { font-size: 2.6vh; padding: .4vh 1.2vh }
-  .hero .session { font-size: 4.4vh }
-  .hero .when, .label { font-size: 2.6vh }
-  .label .jp { font-size: 3.4vh }
+  .top, .filters, #rows, #order, .site-footer { display: none !important }
+  main { width: 100%; height: 100vh; padding: 3vh 2vw; display: block }
+  .hero { height: 94vh; grid-template-rows: 1fr auto }
+  .hero-main, .hero-time { padding: 4vh 3vw; align-content: center }
+  .hero h1 { font-size: 11vh }
+  .venue { font-size: 3.6vh }
+  .dates, .track-time, .my-time { font-size: 3.2vh }
+  .eyebrow { font-size: 2.8vh }
+  .hero-main .logo { height: 5vh; max-width: 30vh }
+  .countdown { font-size: 14vh }
+  .hero-time .session-name { font-size: 4vh }
+  .wk { padding: 1.6vh 1.4vw }
+  .wk .wk-name { font-size: 2.8vh }
+  .wk .wk-when, .wk .wk-state { font-size: 2.2vh }
 }

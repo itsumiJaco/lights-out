@@ -16,6 +16,7 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { SERIES } from '../lib/series.js';
 import { tidy } from '../lib/session.js';
+import { withVenue } from '../lib/venues.js';
 
 const FILE = new URL('../data/schedule.json', import.meta.url);
 const args = new Set(process.argv.slice(2));
@@ -34,7 +35,7 @@ async function importSeries(series) {
   const answered = [];
   for (const source of series.sources) {
     try {
-      const sessions = tidy(await source.fetch({ series: series.id, years, debug })).filter(s => s.endsAt >= cutoff);
+      const sessions = tidy(await source.fetch({ series: series.id, years, debug })).filter(s => s.endsAt >= cutoff).map(withVenue);
       answered.push({ source, sessions });
       if (sessions.some(s => s.endsAt > now.toISOString())) break;
     } catch (err) {
@@ -81,6 +82,9 @@ for (const [id, e] of Object.entries(next.series)) {
   console.log(line);
   if (e.error) console.log(`        note: ${e.error}`);
 }
+
+const noZone = [...new Set(Object.values(next.series).flatMap(e => e.sessions).filter(s => !s.timeZone).map(s => `${s.series}: ${s.location}`))];
+if (noZone.length) console.log(`No venue time zone (add to lib/venues.js): ${noZone.join(', ')}`);
 
 const text = JSON.stringify(next, null, 1) + '\n';
 const before = JSON.stringify(previous, null, 1) + '\n';
