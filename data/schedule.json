@@ -2211,126 +2211,13 @@
    "updatedAt": "2026-12-16T20:19:40.587Z"
   },
   "motogp": {
-   "source": "motogp-official",
-   "sourceLabel": "motogp.com (official)",
-   "status": "ok",
-   "error": null,
+   "source": "sportstimes",
+   "sourceLabel": "sportstimes/f1 community calendars",
+   "status": "fallback",
+   "error": "motogp.com (official): HTTP 401 from https://api.motogp.pulselive.com/motogp/v1/events?seasonYear=2026",
    "failingSince": null,
-   "sessions": [
-    {
-     "id": "motogp-2027-03-05-grand-prix-of-thailand-practice-1",
-     "series": "motogp",
-     "event": "Grand Prix of Thailand",
-     "round": 1,
-     "location": "Tambon Isan",
-     "country": "Thailand",
-     "circuit": "Chang International Circuit",
-     "timeZone": "Asia/Bangkok",
-     "name": "Practice 1",
-     "kind": "practice",
-     "startsAt": "2027-03-05T05:00:00Z",
-     "endsAt": "2027-03-05T05:45:00Z"
-    },
-    {
-     "id": "motogp-2027-03-05-grand-prix-of-thailand-practice-2",
-     "series": "motogp",
-     "event": "Grand Prix of Thailand",
-     "round": 1,
-     "location": "Tambon Isan",
-     "country": "Thailand",
-     "circuit": "Chang International Circuit",
-     "timeZone": "Asia/Bangkok",
-     "name": "Practice 2",
-     "kind": "practice",
-     "startsAt": "2027-03-05T08:15:00Z",
-     "endsAt": "2027-03-05T08:45:00Z"
-    },
-    {
-     "id": "motogp-2027-03-05-grand-prix-of-thailand-sprint-qualifying",
-     "series": "motogp",
-     "event": "Grand Prix of Thailand",
-     "round": 1,
-     "location": "Tambon Isan",
-     "country": "Thailand",
-     "circuit": "Chang International Circuit",
-     "timeZone": "Asia/Bangkok",
-     "name": "Sprint Qualifying",
-     "kind": "qualifying",
-     "startsAt": "2027-03-05T09:00:00Z",
-     "endsAt": "2027-03-05T09:15:00Z"
-    },
-    {
-     "id": "motogp-2027-03-06-grand-prix-of-thailand-practice-3",
-     "series": "motogp",
-     "event": "Grand Prix of Thailand",
-     "round": 1,
-     "location": "Tambon Isan",
-     "country": "Thailand",
-     "circuit": "Chang International Circuit",
-     "timeZone": "Asia/Bangkok",
-     "name": "Practice 3",
-     "kind": "practice",
-     "startsAt": "2027-03-06T04:30:00Z",
-     "endsAt": "2027-03-06T04:50:00Z"
-    },
-    {
-     "id": "motogp-2027-03-06-grand-prix-of-thailand-qualifying-1",
-     "series": "motogp",
-     "event": "Grand Prix of Thailand",
-     "round": 1,
-     "location": "Tambon Isan",
-     "country": "Thailand",
-     "circuit": "Chang International Circuit",
-     "timeZone": "Asia/Bangkok",
-     "name": "Qualifying 1",
-     "kind": "qualifying",
-     "startsAt": "2027-03-06T05:00:00Z",
-     "endsAt": "2027-03-06T05:15:00Z"
-    },
-    {
-     "id": "motogp-2027-03-06-grand-prix-of-thailand-qualifying-2",
-     "series": "motogp",
-     "event": "Grand Prix of Thailand",
-     "round": 1,
-     "location": "Tambon Isan",
-     "country": "Thailand",
-     "circuit": "Chang International Circuit",
-     "timeZone": "Asia/Bangkok",
-     "name": "Qualifying 2",
-     "kind": "qualifying",
-     "startsAt": "2027-03-06T05:25:00Z",
-     "endsAt": "2027-03-06T05:40:00Z"
-    },
-    {
-     "id": "motogp-2027-03-06-grand-prix-of-thailand-sprint",
-     "series": "motogp",
-     "event": "Grand Prix of Thailand",
-     "round": 1,
-     "location": "Tambon Isan",
-     "country": "Thailand",
-     "circuit": "Chang International Circuit",
-     "timeZone": "Asia/Bangkok",
-     "name": "Sprint",
-     "kind": "sprint",
-     "startsAt": "2027-03-06T09:00:00Z",
-     "endsAt": "2027-03-06T09:30:00Z"
-    },
-    {
-     "id": "motogp-2027-03-07-grand-prix-of-thailand-race",
-     "series": "motogp",
-     "event": "Grand Prix of Thailand",
-     "round": 1,
-     "location": "Tambon Isan",
-     "country": "Thailand",
-     "circuit": "Chang International Circuit",
-     "timeZone": "Asia/Bangkok",
-     "name": "Race",
-     "kind": "race",
-     "startsAt": "2027-03-07T08:00:00Z",
-     "endsAt": "2027-03-07T08:50:00Z"
-    }
-   ],
-   "updatedAt": "2026-12-16T20:19:40.587Z"
+   "sessions": [],
+   "updatedAt": "2026-12-23T05:57:11.698Z"
   }
  }
 }
